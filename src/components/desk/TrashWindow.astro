@@ -1,0 +1,33 @@
+---
+import Window from './Window.astro';
+import { archive } from '../../lib/site';
+
+interface Props {
+  open: boolean;
+}
+const { open } = Astro.props;
+---
+
+<Window id="lixeira" title="Lixeira" subtitle={`${archive.length} itens`} app="Finder" open={open} width={640} height={480} class="win--trash">
+  <div class="trash">
+    <p class="trash__note">Sites e sistemas de 2012 a 2021, da época de agência e de freela.</p>
+    <table class="trash__table">
+      <thead>
+        <tr><th>Nome</th><th>Ano</th></tr>
+      </thead>
+      <tbody>
+        {
+          archive.map((a) => (
+            <tr>
+              <td>
+                <strong>{a.title}</strong>
+                <span>{a.text}</span>
+              </td>
+              <td>{a.year}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</Window>

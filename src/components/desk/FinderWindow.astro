@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Window from './Window.astro';
+import { kindFilters } from '../../lib/desk';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  open: boolean;
+}
+const { projects, open } = Astro.props;
+const count = (id: string) =>
+  id === 'all'
+    ? projects.length
+    : id === 'live'
+      ? projects.filter((p) => p.data.live).length
+      : projects.filter((p) => p.data.kind === id).length;
+---
+
+<Window id="projetos" title="Projetos" subtitle={`${projects.length} itens`} app="Finder" open={open} width={860} height={560} class="win--finder">
+  <div class="finder">
+    <nav class="side" aria-label="Filtrar projetos">
+      <p class="side__label">Projetos</p>
+      {
+        kindFilters.map((f) => (
+          <button type="button" class:list={['side__item', { 'is-active': f.id === 'all' }]} data-filter-btn={f.id}>
+            <span>{f.label}</span>
+            <span class="side__count">{count(f.id)}</span>
+          </button>
+        ))
+      }
+      <p class="side__label">Mesa</p>
+      <a class="side__item" href="/#cv" data-open="cv">CV.pdf</a>
+      <a class="side__item" href="/#sobre" data-open="sobre">Sobre mim.txt</a>
+      <a class="side__item" href="/#lixeira" data-open="lixeira">Lixeira</a>
+    </nav>
+    <div class="finder__main">
+      <ul class="grid-files">
+        {
+          projects.map((p) => (
+            <li data-kind={p.data.kind} data-live={p.data.live ? '' : undefined}>
+              <a href={`/portfolio/${p.id}/`} data-open={`p-${p.id}`}>
+                <span class="grid-files__thumb">
+                  <Image src={p.data.cover} alt="" widths={[280, 520]} sizes="200px" loading="lazy" />
+                </span>
+                <strong>{p.data.title}</strong>
+                <span>{p.data.kind}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="pathbar">erick <span>›</span> Projetos <span>›</span> <b data-filter-label>Todos</b></p>
+    </div>
+  </div>
+</Window>

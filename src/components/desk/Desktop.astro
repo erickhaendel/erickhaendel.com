@@ -1,0 +1,254 @@
+---
+import { Image, getImage } from 'astro:assets';
+import avatar from '../../assets/avatar.jpg';
+import wallpaper from '../../assets/wallpaper.png';
+import Icon from '../Icon.astro';
+import AppIcon, { type AppName } from './AppIcon.astro';
+import ProjectWindow from './ProjectWindow.astro';
+import FinderWindow from './FinderWindow.astro';
+import ReaderWindow from './ReaderWindow.astro';
+import NotesWindow from './NotesWindow.astro';
+import ContactWindow from './ContactWindow.astro';
+import TrashWindow from './TrashWindow.astro';
+import { getProjects, site, socials } from '../../lib/site';
+import { dockProducts, positions, tallKinds, urlFor } from '../../lib/desk';
+
+interface Props {
+  /** Janela aberta quando a página carrega (vem do endereço). */
+  open?: string;
+  /** Título da página para leitores de tela. */
+  heading: string;
+}
+const { open, heading } = Astro.props;
+
+const projects = await getProjects();
+const avatarSmall = await getImage({ src: avatar, width: 96, format: 'webp' });
+
+type DeskFile = {
+  key: string;
+  label: string;
+  win: string;
+  type: 'wide' | 'tall' | 'txt' | 'pdf' | 'vcf' | 'folder';
+  cover?: (typeof projects)[number]['data']['cover'];
+  filter?: string;
+};
+
+const files: DeskFile[] = [
+  ...projects.map((p) => ({
+    key: p.id,
+    label: `${p.data.title}.png`,
+    win: `p-${p.id}`,
+    type: tallKinds.has(p.data.kind) ? ('tall' as const) : ('wide' as const),
+    cover: p.data.cover,
+  })),
+  { key: 'sobre', label: 'Sobre mim.txt', win: 'sobre', type: 'txt' },
+  { key: 'cv', label: 'CV.pdf', win: 'cv', type: 'pdf' },
+  { key: 'contato', label: 'Erick Haendel.vcf', win: 'contato', type: 'vcf' },
+  { key: 'projetos', label: 'Projetos', win: 'projetos', type: 'folder' },
+  { key: 'jogos', label: 'Jogos', win: 'projetos', type: 'folder', filter: 'Jogo' },
+];
+
+type DockItem = { app: AppName; label: string; href: string; win?: string; group: 'main' | 'products' | 'social' | 'trash' };
+const dock: DockItem[] = [
+  { app: 'finder', label: 'Projetos', href: urlFor('projetos'), win: 'projetos', group: 'main' },
+  { app: 'notes', label: 'Notas', href: urlFor('sobre'), win: 'sobre', group: 'main' },
+  { app: 'reader', label: 'CV.pdf', href: urlFor('cv'), win: 'cv', group: 'main' },
+  { app: 'contacts', label: 'Contatos', href: urlFor('contato'), win: 'contato', group: 'main' },
+  { app: 'mail', label: 'E-mail', href: `mailto:${site.email}`, group: 'main' },
+  ...dockProducts.map((id) => ({
+    app: id,
+    label: projects.find((p) => p.id === id)?.data.title ?? id,
+    href: urlFor(`p-${id}`),
+    win: `p-${id}`,
+    group: 'products' as const,
+  })),
+  { app: 'github', label: 'GitHub', href: socials[0].href, group: 'social' },
+  { app: 'linkedin', label: 'LinkedIn', href: socials[1].href, group: 'social' },
+  { app: 'trash', label: 'Lixeira', href: urlFor('lixeira'), win: 'lixeira', group: 'trash' },
+];
+const groups = ['main', 'products', 'social', 'trash'] as const;
+
+const searchable = [
+  ...projects.map((p) => ({
+    win: `p-${p.id}`,
+    title: p.data.title,
+    meta: p.data.kind,
+    words: [p.data.title, p.data.kind, p.data.description, ...p.data.tags].join(' '),
+    cover: p.data.cover,
+  })),
+  { win: 'cv', title: 'CV.pdf', meta: 'Documento', words: 'cv currículo experiência trajetória', cover: undefined },
+  { win: 'sobre', title: 'Sobre mim.txt', meta: 'Nota', words: 'sobre mim princípios', cover: undefined },
+  { win: 'contato', title: 'Erick Haendel.vcf', meta: 'Contato', words: 'contato email e-mail linkedin github', cover: undefined },
+  { win: 'projetos', title: 'Projetos', meta: 'Pasta', words: 'projetos portfolio todos', cover: undefined },
+  { win: 'lixeira', title: 'Lixeira', meta: 'Projetos antigos', words: 'lixeira antigos agência freela', cover: undefined },
+];
+---
+
+<div class="desk" data-desk data-initial={open}>
+  <!-- Foto com pontilhado retrô: ampliada sem suavizar, para os pontos ficarem nítidos. -->
+  <img
+    class="wallpaper"
+    src={wallpaper.src}
+    alt=""
+    width={wallpaper.width}
+    height={wallpaper.height}
+    fetchpriority="high"
+    draggable="false"
+  />
+
+  <header class="menubar">
+    <a class="menubar__logo" href="/" aria-label="Início">eh</a>
+    <strong class="menubar__app" data-app-name>{site.name}</strong>
+    <nav class="menubar__nav" aria-label="Principal">
+      <a href={urlFor('projetos')} data-open="projetos">Projetos</a>
+      <a href={urlFor('sobre')} data-open="sobre">Sobre</a>
+      <a href={urlFor('cv')} data-open="cv">CV</a>
+      <a href={urlFor('contato')} data-open="contato">Contato</a>
+    </nav>
+    <div class="menubar__right">
+      <span class="menubar__status"><i aria-hidden="true"></i>CTO na FindUP</span>
+      <button type="button" class="menubar__icon" data-spotlight aria-label="Buscar" title="Buscar (⌘K)">
+        <Icon name="search" size={15} />
+      </button>
+      <time class="menubar__clock" data-clock></time>
+    </div>
+  </header>
+
+  <main class="desk__area" data-area>
+    <h1 class="sr-only">{heading}</h1>
+
+    <ul class="files" data-files aria-label="Arquivos na mesa">
+      {
+        files.map((f) => {
+          const [x, y] = positions[f.key] ?? [50, 50];
+          return (
+            <li class="file-slot" style={`left:${x}%;top:${y}%`} data-file={f.key}>
+              <a class="file" href={urlFor(f.win)} data-open={f.win} data-filter={f.filter} draggable="false">
+                <span class:list={['file__icon', `file__icon--${f.type}`]}>
+                  {f.cover && (
+                    <Image
+                      src={f.cover}
+                      alt=""
+                      widths={f.type === 'tall' ? [120, 240] : [120, 240]}
+                      sizes="120px"
+                      loading="eager"
+                      draggable="false"
+                    />
+                  )}
+                  {f.type === 'txt' && <span class="doc-lines" />}
+                  {f.type === 'pdf' && (
+                    <>
+                      <img class="doc-face" src={avatarSmall.src} alt="" width="16" height="16" draggable="false" />
+                      <span class="doc-lines" />
+                    </>
+                  )}
+                  {f.type === 'vcf' && (
+                    <>
+                      <img class="doc-face" src={avatarSmall.src} alt="" width="22" height="22" draggable="false" />
+                      <span class="doc-lines" />
+                    </>
+                  )}
+                  {f.type === 'folder' && <AppIcon name="finder" />}
+                </span>
+                <span class="file__label">
+                  {f.label.includes('.') ? (
+                    <>
+                      {f.label.slice(0, f.label.lastIndexOf('.'))}
+                      <wbr />
+                      {f.label.slice(f.label.lastIndexOf('.'))}
+                    </>
+                  ) : (
+                    f.label
+                  )}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <aside class="toast" data-toast aria-label="Boas-vindas">
+      <img src={avatarSmall.src} alt="" width="40" height="40" />
+      <div>
+        <p class="toast__head"><strong>{site.name}</strong><span>agora</span></p>
+        <p>CTO na FindUP. Abra os arquivos da mesa para ver o que eu construí.</p>
+      </div>
+      <button type="button" class="toast__close" data-toast-close aria-label="Fechar aviso">
+        <Icon name="close" size={12} />
+      </button>
+    </aside>
+
+    {
+      projects.map((p, i) => (
+        <ProjectWindow
+          project={p}
+          prev={projects[(i - 1 + projects.length) % projects.length]}
+          next={projects[(i + 1) % projects.length]}
+          open={open === `p-${p.id}`}
+        />
+      ))
+    }
+    <FinderWindow projects={projects} open={open === 'projetos'} />
+    <ReaderWindow projects={projects} open={open === 'cv'} />
+    <NotesWindow open={open === 'sobre'} />
+    <ContactWindow open={open === 'contato'} />
+    <TrashWindow open={open === 'lixeira'} />
+  </main>
+
+  <nav class="dock" aria-label="Dock" data-dock>
+    {
+      groups.map((g, gi) => (
+        <>
+          {gi > 0 && <span class:list={['dock__sep', `dock__sep--${g}`]} aria-hidden="true" />}
+          {dock
+            .filter((d) => d.group === g)
+            .map((d) => (
+              <a
+                class:list={['dock__item', `dock__item--${d.group}`]}
+                href={d.href}
+                data-open={d.win}
+                data-dock-for={d.win}
+                aria-label={d.label}
+                rel={d.group === 'social' ? 'me noopener' : undefined}
+                target={d.group === 'social' ? '_blank' : undefined}
+              >
+                <AppIcon name={d.app} avatar={avatarSmall.src} />
+                <span class="dock__tip">{d.label}</span>
+                <i class="dock__dot" aria-hidden="true" />
+              </a>
+            ))}
+        </>
+      ))
+    }
+  </nav>
+
+  <div class="spot" data-spot hidden>
+    <div class="spot__panel" role="dialog" aria-modal="true" aria-label="Buscar na mesa">
+      <label class="spot__field">
+        <Icon name="search" size={20} />
+        <input type="text" data-spot-input placeholder="Buscar projetos e arquivos" autocomplete="off" spellcheck="false" aria-controls="spot-list" />
+      </label>
+      <ul class="spot__list" id="spot-list" data-spot-list>
+        {
+          searchable.map((s) => (
+            <li>
+              <a class="spot__item" href={urlFor(s.win)} data-open={s.win} data-words={s.words.toLowerCase()}>
+                <span class="spot__thumb">
+                  {s.cover ? <Image src={s.cover} alt="" width={64} height={64} fit="cover" loading="lazy" /> : <Icon name="right" size={14} />}
+                </span>
+                <strong>{s.title}</strong>
+                <span>{s.meta}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="spot__empty" data-spot-empty hidden>Nada encontrado.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../../scripts/desk';
+</script>

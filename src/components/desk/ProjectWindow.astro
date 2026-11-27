@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Window from './Window.astro';
+import Icon from '../Icon.astro';
+import { hostname } from '../../lib/site';
+import { tallKinds } from '../../lib/desk';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  prev: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+  open: boolean;
+}
+const { project, prev, next, open } = Astro.props;
+const { title, description, kind, tags, live, cover } = project.data;
+const id = `p-${project.id}`;
+const tall = tallKinds.has(kind);
+const themes = tags.filter((t) => t !== kind);
+---
+
+<Window id={id} title={title} subtitle={kind} app={title} open={open} width={1000} height={620} class="win--project">
+  {
+    live && (
+      <a slot="actions" class="tool" href={live} rel="noopener" target="_blank">
+        <Icon name="globe" size={15} />
+        <span>{hostname(live)}</span>
+      </a>
+    )
+  }
+  <div class="project">
+    <div class:list={['project__stage', { 'project__stage--tall': tall }]}>
+      <Image
+        src={cover}
+        alt={`Telas do ${title}`}
+        widths={[720, 1080, 1400]}
+        sizes="(max-width: 720px) 100vw, 680px"
+        loading="lazy"
+      />
+    </div>
+    <aside class="project__info">
+      <div class="project__head">
+        <span class="project__icon">
+          <Image src={cover} alt="" width={96} height={96} fit="cover" loading="lazy" />
+        </span>
+        <div>
+          <h2>{title}</h2>
+          <p>{kind}</p>
+        </div>
+      </div>
+
+      <h3>O que é</h3>
+      <p class="project__lede">{description}</p>
+
+      <h3>Projeto</h3>
+      <dl class="facts">
+        <div><dt>Tipo</dt><dd>{kind}</dd></div>
+        {themes.length > 0 && <div><dt>Temas</dt><dd>{themes.join(', ')}</dd></div>}
+        {live && <div><dt>Site</dt><dd><a href={live} rel="noopener" target="_blank">{hostname(live)}</a></dd></div>}
+      </dl>
+
+      <div class="project__foot">
+        {
+          live && (
+            <a class="cta" href={live} rel="noopener" target="_blank">
+              Abrir {hostname(live)}
+              <Icon name="arrow" size={14} />
+            </a>
+          )
+        }
+        <nav class="pager" aria-label="Outros projetos">
+          <a href={`/portfolio/${prev.id}/`} data-open={`p-${prev.id}`} data-swap>
+            <Icon name="left" size={14} />
+            {prev.data.title}
+          </a>
+          <a href={`/portfolio/${next.id}/`} data-open={`p-${next.id}`} data-swap>
+            {next.data.title}
+            <Icon name="right" size={14} />
+          </a>
+        </nav>
+      </div>
+    </aside>
+  </div>
+</Window>

@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import Window from './Window.astro';
+import Icon from '../Icon.astro';
+import avatar from '../../assets/avatar.jpg';
+import { site, socials } from '../../lib/site';
+
+interface Props {
+  open: boolean;
+}
+const { open } = Astro.props;
+---
+
+<Window id="contato" title="Erick Haendel.vcf" app="Contatos" open={open} width={420} height={560} class="win--contact">
+  <div class="card-vcf">
+    <Image class="card-vcf__photo" src={avatar} alt={`Foto de ${site.name}`} width={192} height={192} loading="lazy" />
+    <h2>{site.name}</h2>
+    <p>CTO na FindUP · Recife</p>
+    <div class="card-vcf__actions">
+      <a class="round-btn" href={`mailto:${site.email}`}>
+        <Icon name="mail" size={18} />
+        <span>E-mail</span>
+      </a>
+      <button type="button" class="round-btn" data-copy={site.email}>
+        <Icon name="copy" size={18} />
+        <span data-copy-label>Copiar</span>
+      </button>
+    </div>
+    <dl class="card-vcf__rows">
+      <div><dt>e-mail</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+      {
+        socials.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd><a href={s.href} rel="me noopener" target="_blank">{s.href.replace(/^https:\/\/(www\.)?/, '')}</a></dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="card-vcf__note">Tem um projeto ou uma boa conversa? Me escreve.</p>
+  </div>
+</Window>

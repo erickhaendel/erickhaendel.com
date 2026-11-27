@@ -1,0 +1,25 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/desk.css';
+import Head from '../components/Head.astro';
+import Desktop from '../components/desk/Desktop.astro';
+import { site } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Janela que o endereço abre. */
+  open?: string;
+}
+const { title, description, open } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <Head title={title} description={description} themeColor="#4f93c9" />
+  </head>
+  <body>
+    <Desktop open={open} heading={title ? `${title}, por ${site.name}` : `${site.name}, CTO na FindUP`} />
+  </body>
+</html>

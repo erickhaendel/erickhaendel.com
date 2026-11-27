@@ -1,0 +1,50 @@
+---
+import Window from './Window.astro';
+import { about, principles, site } from '../../lib/site';
+
+interface Props {
+  open: boolean;
+}
+const { open } = Astro.props;
+const notes = [
+  { id: 'sobre', title: 'Sobre mim', preview: site.tagline },
+  { id: 'principios', title: 'Como eu trabalho', preview: principles[0].title },
+];
+---
+
+<Window id="sobre" title="Sobre mim.txt" app="Notas" open={open} width={780} height={520} class="win--notes">
+  <div class="notes">
+    <nav class="notes__list" aria-label="Notas">
+      {
+        notes.map((n, i) => (
+          <button type="button" class:list={['notes__item', { 'is-active': i === 0 }]} data-note-btn={n.id}>
+            <strong>{n.title}</strong>
+            <span>{n.preview}</span>
+          </button>
+        ))
+      }
+    </nav>
+    <div class="notes__page">
+      <article data-note="sobre">
+        <p class="notes__date">Recife, Pernambuco</p>
+        <h2>Sobre mim</h2>
+        {about.map((t) => <p>{t}</p>)}
+        <p class="notes__quote">{site.tagline}</p>
+      </article>
+      <article data-note="principios" hidden>
+        <p class="notes__date">Princípios</p>
+        <h2>Como eu trabalho</h2>
+        <ul class="checks">
+          {
+            principles.map((p) => (
+              <li>
+                <strong>{p.title}</strong>
+                <p>{p.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </div>
+</Window>

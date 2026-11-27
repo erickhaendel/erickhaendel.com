@@ -1,0 +1,46 @@
+---
+/**
+ * Moldura de janela. Sem JavaScript, a janela aberta pelo endereço aparece
+ * centralizada e o botão vermelho é um link de volta para a mesa.
+ */
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** Nome que aparece em negrito na barra de menus quando a janela está em foco. */
+  app: string;
+  open?: boolean;
+  width: number;
+  height: number;
+  class?: string;
+}
+const { id, title, subtitle, app, open = false, width, height, class: className } = Astro.props;
+const labelId = `win-${id}-title`;
+---
+
+<section
+  class:list={['win', className]}
+  data-win={id}
+  data-app={app}
+  data-title={title}
+  aria-labelledby={labelId}
+  hidden={!open}
+  style={`--w: ${width}px; --h: ${height}px`}
+>
+  <header class="win__bar" data-drag>
+    <div class="lights">
+      <a class="light light--close" href="/" data-close aria-label="Fechar"></a>
+      <button class="light light--min" type="button" data-min aria-label="Minimizar"></button>
+      <button class="light light--max" type="button" data-max aria-label="Ampliar"></button>
+    </div>
+    <slot name="lead" />
+    <p class="win__title" id={labelId}>
+      <strong>{title}</strong>
+      {subtitle && <span>{subtitle}</span>}
+    </p>
+    <div class="win__actions"><slot name="actions" /></div>
+  </header>
+  <div class="win__body">
+    <slot />
+  </div>
+</section>

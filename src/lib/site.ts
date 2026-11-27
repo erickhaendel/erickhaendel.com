@@ -46,3 +46,22 @@ export const getProjects = async () =>
 
 export const hostname = (url: string) =>
   new URL(url).hostname.replace(/^www\./, '');
+
+/** Projetos antigos (2012–2021), que ficam na Lixeira da mesa. */
+export const archive = [
+  { title: 'Radnor', text: 'Site da empresa de engenharia Radnor.', year: 2021 },
+  { title: 'Mercado Popular da Bola', text: 'Site e aplicativos para iOS e Android.', year: 2021 },
+  { title: 'Facto Energy', text: 'Site da Facto Energy.', year: 2020 },
+  { title: 'OIG Capital', text: 'Sistema para uma empresa de investimentos.', year: 2020 },
+  { title: 'Metrodata', text: 'Site da empresa de engenharia Metrodata.', year: 2018 },
+  { title: 'Cantinho de Ná', text: 'Site do blog Cantinho de Ná.', year: 2018 },
+  { title: 'Plano do Bem', text: 'Plataforma de pesquisa de planos de saúde.', year: 2018 },
+  { title: 'Komobit', text: 'Plataforma de apostas em bitcoin.', year: 2017 },
+  { title: 'AquiTemPE', text: 'Site da lista telefônica AquiTemPE e sub-sites da empresa.', year: 2017 },
+  { title: 'Projeto Único Arquitetura', text: 'Site em WordPress do Projeto Único.', year: 2015 },
+  { title: 'Brandon', text: 'Site do beatmaker Brandon Fontes.', year: 2015 },
+  { title: 'Holder Administradora', text: 'Site da administradora Holder.', year: 2014 },
+  { title: 'Instituto Monã', text: 'Site do Instituto Monã.', year: 2014 },
+  { title: 'Ricardo Costa', text: 'Site de Ricardo Costa.', year: 2013 },
+  { title: 'FECAPEX', text: 'Site do antigo FECAPEX.', year: 2012 },
+];
